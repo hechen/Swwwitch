@@ -1,64 +1,24 @@
-//
-//  IconHider.swift
-//  Swwwitch
-//
-//  Created by chen he on 2019/3/30.
-//  Copyright © 2019 chen he. All rights reserved.
-//
-
 import Foundation
 
-class IconHider {
-    class func hidden() -> Bool {
-        let result = ReadDesktopIconHiddenTask().executeSync()
-        if !result.success {
+enum IconHider {
+    static func hidden() -> Bool {
+        UserDefaults(suiteName: "com.apple.finder")?
+            .object(forKey: "CreateDesktop") as? Bool == false
+    }
+
+    @discardableResult
+    static func switchHidden(_ hide: Bool) -> Bool {
+        guard hidden() != hide else { return true }
+        let val = hide ? "false" : "true"
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/bin/bash")
+        proc.arguments = ["-c", "defaults write com.apple.finder CreateDesktop \(val); killall Finder"]
+        do {
+            try proc.run()
+            proc.waitUntilExit()
+            return proc.terminationStatus == 0
+        } catch {
             return false
         }
-        
-        // result.output
-        if let output = result.output {
-            return output.contains("false")
-        }
-        return false
-    }
-    
-    @discardableResult
-    class func switchHidden(_ hide: Bool = true) -> Bool {
-        if hidden() == hide { return true }
-        return SwitchDesktopIconTask(hide: hide).executeSync().success
     }
 }
-
-
-
-
-/*
- defaults write com.apple.finder CreateDesktop true
- killall Finder
- */
-class SwitchDesktopIconTask: Task {
-    lazy var arguments: [String] = {
-        var argvs = ["-c"]
-        if self.hide {
-            argvs.append("defaults write com.apple.finder CreateDesktop false; killall Finder")
-        } else {
-            argvs.append("defaults write com.apple.finder CreateDesktop true; killall Finder")
-        }
-        return argvs
-    }()
-    
-    let hide: Bool
-    init(hide: Bool = true) {
-        self.hide = hide
-    }
-}
-
-class ReadDesktopIconHiddenTask: Task {
-    var arguments: [String] {
-        return [
-            "-c",
-            "defaults read com.apple.finder CreateDesktop"
-        ]
-    }
-}
-

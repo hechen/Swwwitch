@@ -1,72 +1,50 @@
 # Swwwitch
 
-![Build Status](https://travis-ci.com/hechen/Swwwitch.svg?branch=master)   ![Swift Version](https://img.shields.io/badge/Swift-4.2-F16D39.svg?style=flat)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138.svg?style=flat) ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue.svg?style=flat)
 
-Just a switch tutorial.
+A simple macOS menu bar utility with three toggles:
 
+- **Dark Mode** — switch system appearance via AppleScript
+- **Hide Desktop Icons** — toggle Finder's `CreateDesktop` preference
+- **Caffeinate** — keep your Mac awake
 
-![Interface-c300](.assets/main.png)
+Plus a **Launch at Login** toggle powered by `SMAppService`.
 
+![Interface](.assets/main.png)
 
-That switch your system theme needs your authorization. Just click OK.
+## Requirements
 
-![System Event-c300](.assets/systemEvent.png)
+- macOS 14 (Sonoma) or later
+- Xcode 16+ / Swift 6
 
+## Building
 
-## Under the hood
+The project uses [XcodeGen](https://github.com/yonaskolb/XcodeGen) to generate the Xcode project:
 
-1. Switch your system theme using AppleScript
-2. Hide / Show your desktop icons using NSTask(aka Process)
-3. MenuBar only when your Cocoa Application is agent.
-4. Start at login using serviceManagement (embed a helper login app to wake main application up.)
-
-
-### System Appearance Switch
-
-``` AppleScript
-tell application "System Events"
-	tell appearance preferences
-		set dark mode to not dark mode
-	end tell
-end tell
+```bash
+brew install xcodegen   # if needed
+xcodegen generate
+open Swwwitch.xcodeproj
 ```
 
-You can just using ScriptEditor to run this AppleScript to switch the dark theme and light one.
+Or build from the command line:
 
-``` AppleScript to Run
-applescript://com.apple.scripteditor?action=new&name=Change%20Theme&script=tell%20application%20%22System%20Events%22%0D%09tell%20appearance%20preferences%0D%09%09set%20dark%20mode%20to%20not%20dark%20mode%0D%09end%20tell%0Dend%20tell
+```bash
+xcodegen generate
+xcodebuild -scheme Swwwitch -configuration Release build
 ```
 
+## How It Works
 
-### Hide / Show Desktop Icons
+| Feature | Implementation |
+|---------|---------------|
+| Dark Mode | AppleScript → System Events |
+| Hide Desktop Icons | `defaults write com.apple.finder CreateDesktop` + `killall Finder` |
+| Caffeinate | `/usr/bin/caffeinate` process |
+| Launch at Login | `SMAppService.mainApp` (no helper app needed) |
 
-```Shell
-defaults write com.apple.finder CreateDesktop false
-killall Finder
-```
+The app runs as a menu bar agent (`LSUIElement`) using SwiftUI's `MenuBarExtra`.
 
-Input the two lines in your terminal, icons just hidden.
+## License
 
-If you want recover your icons, just change `false` to `true`.
-
-
-<a href="applescript://com.apple.scripteditor?action=new&name=Hide%20Desktop%20Icons&script=tell%20application%20%22Terminal%22%0D%20%20%20%20do%20script%20%22defaults%20write%20com.apple.finder%20CreateDesktop%20false%3b%20killall%20Finder%22%0Dend%20tell">hide Desktop Icons</a>
-
-<a href="applescript://com.apple.scripteditor?action=new&name=Hide%20Desktop%20Icons&script=tell%20application%20%22Terminal%22%0D%20%20%20%20do%20script%20%22defaults%20write%20com.apple.finder%20CreateDesktop%20true%3b%20killall%20Finder%22%0Dend%20tell">show Desktop Icons</a>
-
-
-### Caffeinate
-
-``` Shell
-# enable caffeinate forever.
-# never return.
-caffeinate
-
-# disable caffeinate
-killall caffeinate 
-```
-
-
-
-## Links
-[Checkout all command lines macOS Support](https://ss64.com/osx/)
+MIT

@@ -1,52 +1,33 @@
-//
-//  Caffeinate.swift
-//  Swwwitch
-//
-//  Created by chen he on 2019/4/15.
-//  Copyright © 2019 chen he. All rights reserved.
-//
-
 import Foundation
 
-
-class Caffeinate {
-    class var isActive: Bool {
-        let result = CheckCaffeinateTask().executeSync()
-        if !result.success {
+enum Caffeinate {
+    static var isActive: Bool {
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
+        proc.arguments = ["-x", "caffeinate"]
+        let pipe = Pipe()
+        proc.standardOutput = pipe
+        proc.standardError = FileHandle.nullDevice
+        do {
+            try proc.run()
+            proc.waitUntilExit()
+            return proc.terminationStatus == 0
+        } catch {
             return false
         }
-        if let output = result.output {
-            return output.contains("caffeinate")
-        }
-        return false
-     }
-    
-    /// Be cautious, caffeinate without time param will not return
-    /// until the execution of `kill caffeinate` which will terminate the previous caffeinate command.
-    class func switchCaffeinate(enable: Bool) {
-        _ = CaffeinateTask(enable: enable).executeSync()
     }
-}
 
-class CheckCaffeinateTask: Task {
-    var arguments: [String] {
-        return ["-c", "ps -eo etime,args|grep caffeinate|grep -v grep|sed -e 's|^[[:space:]]*||'"]
-    }
-}
-
-class CaffeinateTask: Task {
-    var arguments: [String] {
-        var argvs = ["-c"]
-        if self.enable {
-            argvs.append("caffeinate")
+    static func switchCaffeinate(enable: Bool) {
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/bin/bash")
+        if enable {
+            proc.arguments = ["-c", "caffeinate &"]
         } else {
-            argvs.append("killall caffeinate")
+            proc.arguments = ["-c", "killall caffeinate"]
         }
-        return argvs
-    }
-    
-    let enable: Bool
-    init(enable: Bool = true) {
-        self.enable = enable
+        do {
+            try proc.run()
+            proc.waitUntilExit()
+        } catch {}
     }
 }

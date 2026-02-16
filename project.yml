@@ -1,0 +1,30 @@
+name: Swwwitch
+options:
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "16.0"
+  defaultConfig: Release
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+
+targets:
+  Swwwitch:
+    type: application
+    platform: macOS
+    sources:
+      - Source/Swwwitch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.chen.osx.Swwwitch
+        INFOPLIST_GENERATION_MODE: GeneratedByXcode
+        PRODUCT_NAME: Swwwitch
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        CODE_SIGN_ENTITLEMENTS: Source/Swwwitch/Swwwitch.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Swwwitch
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: "Swwwitch needs permission to toggle system dark mode."

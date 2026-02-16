@@ -1,31 +1,22 @@
-//
-//  Appearance.swift
-//  Swwwitch
-//
-//  Created by chen he on 2019/3/30.
-//  Copyright © 2019 chen he. All rights reserved.
-//
+import AppKit
 
-import Cocoa
-
-
-class Appearance {
-    class var isDarkTheme: Bool {
-        return NSAppearance.current.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+enum Appearance {
+    static var isDarkTheme: Bool {
+        NSAppearance.currentDrawing().bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
     }
-    
+
     @discardableResult
-    class func switchTheme(dark: Bool) -> Bool {
-        let myAppleScript = """
+    static func switchTheme(dark: Bool) -> Bool {
+        let script = """
             tell application "System Events"
                 tell appearance preferences
                     set dark mode to \(dark ? "true" : "false")
                 end tell
             end tell
-            """        
+            """
         var error: NSDictionary?
-        guard let scriptObject = NSAppleScript(source: myAppleScript) else { return false }
-        scriptObject.executeAndReturnError(&error)
+        guard let obj = NSAppleScript(source: script) else { return false }
+        obj.executeAndReturnError(&error)
         return error == nil
     }
 }
